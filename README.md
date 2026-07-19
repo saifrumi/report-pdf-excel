@@ -51,6 +51,34 @@ curl -o sales-report.pdf http://localhost:5092/reports/sales/pdf
 curl -o sales-report.xlsx http://localhost:5092/reports/sales/excel
 ```
 
+
+## Angular sample
+
+A minimal Angular download example is included under `/home/runner/work/report-pdf-excel/report-pdf-excel/samples/angular-report-client`.
+
+Files included:
+
+- `src/environments/environment.ts`
+- `src/app/report-download/report-download.service.ts`
+- `src/app/report-download/report-download.component.ts`
+- `src/app/report-download/report-download.component.html`
+
+To use the sample in an Angular app:
+
+1. Copy the files into your Angular project.
+2. Register `provideHttpClient()` in your Angular app bootstrap or app config.
+3. Render `ReportDownloadComponent` in a page.
+4. Keep the API running on `http://localhost:5092` or update `environment.apiBaseUrl`.
+
+The API now allows cross-origin requests from the local Angular dev server origins:
+
+- `http://localhost:4200`
+- `https://localhost:4200`
+- `http://127.0.0.1:4200`
+- `https://127.0.0.1:4200`
+
+The Angular service downloads the response as a `Blob`, reads the `Content-Disposition` header, and saves the file with the server-provided filename.
+
 ## Architecture
 
 1. `SalesReportDataSource` provides sample domain data.

@@ -1,0 +1,16 @@
+<section>
+  <h2>Sales report downloads</h2>
+  <p>Use the shared reporting API to download the sample sales report as PDF or Excel.</p>
+
+  <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+    <button type="button" (click)="downloadPdf()" [disabled]="isDownloading()">
+      Download PDF
+    </button>
+
+    <button type="button" (click)="downloadExcel()" [disabled]="isDownloading()">
+      Download Excel
+    </button>
+  </div>
+
+  <p *ngIf="message()">{{ message() }}</p>
+</section>
