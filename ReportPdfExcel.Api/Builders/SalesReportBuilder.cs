@@ -90,6 +90,55 @@ public sealed class SalesReportBuilder : IReportBuilder<IReadOnlyList<SaleRecord
             ]
         });
 
+        // Build one summary table per region in a loop to demonstrate multi-table generation.
+        var regionTables = orderedSales
+            .GroupBy(record => record.Region)
+            .OrderBy(group => group.Key)
+            .Select((group, index) =>
+            {
+                var regionSales = group.ToList();
+                var regionRevenue = regionSales.Sum(record => record.Total);
+                var regionUnits = regionSales.Sum(record => record.Quantity);
+                var isLastRegion = index == orderedSales.GroupBy(r => r.Region).Count() - 1;
+
+                var regionTable = new ReportTable
+                {
+                    Title = $"Region: {group.Key}",
+                    PageBreakAfter = !isLastRegion,
+                    Columns =
+                    [
+                        new() { Header = "Sales Person", Width = 2.5 },
+                        new() { Header = "Product", Width = 3.0 },
+                        new() { Header = "Quantity", Width = 1.2 },
+                        new() { Header = "Total", Width = 1.5 }
+                    ],
+                    Rows = regionSales.Select(record => new ReportRow
+                    {
+                        Cells =
+                        [
+                            new() { Value = record.SalesPerson, Style = TextStyle },
+                            new() { Value = record.Product, Style = TextStyle },
+                            new() { Value = record.Quantity, Format = "0", Style = NumericStyle },
+                            new() { Value = record.Total, Format = "#,##0.00", Style = NumericStyle }
+                        ]
+                    }).ToList()
+                };
+
+                // Add a total row that spans the label columns and uses colspan to demonstrate the feature.
+                regionTable.Rows.Add(new ReportRow
+                {
+                    Cells =
+                    [
+                        new() { Value = "Region Total", Style = TotalLabelStyle, ColSpan = 2 },
+                        new() { Value = regionUnits, Format = "0", Style = TotalValueStyle },
+                        new() { Value = regionRevenue, Format = "#,##0.00", Style = TotalValueStyle }
+                    ]
+                });
+
+                return regionTable;
+            })
+            .ToList();
+
         return new ReportDocument
         {
             Title = "Sales Report",
@@ -101,6 +150,12 @@ public sealed class SalesReportBuilder : IReportBuilder<IReadOnlyList<SaleRecord
                     Title = "Sales Overview",
                     WorksheetName = "Sales Overview",
                     Tables = [table]
+                },
+                new()
+                {
+                    Title = "Regional Breakdown",
+                    WorksheetName = "By Region",
+                    Tables = regionTables
                 },
                 new()
                 {

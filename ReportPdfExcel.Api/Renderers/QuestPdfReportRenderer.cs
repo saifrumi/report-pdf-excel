@@ -44,6 +44,11 @@ public sealed class QuestPdfReportRenderer : IReportRenderer
                         foreach (var table in section.Tables)
                         {
                             RenderTable(column, table);
+
+                            if (table.PageBreakAfter)
+                            {
+                                column.Item().PageBreak();
+                            }
                         }
                     }
                 });
@@ -95,7 +100,13 @@ public sealed class QuestPdfReportRenderer : IReportRenderer
             {
                 foreach (var cell in row.Cells)
                 {
-                    tableDescriptor.Cell().Element(container => ApplyCellStyle(container, cell.Style))
+                    var colSpan = Math.Max(1, cell.ColSpan);
+                    var rowSpan = Math.Max(1, cell.RowSpan);
+
+                    tableDescriptor.Cell()
+                        .ColumnSpan((uint)colSpan)
+                        .RowSpan((uint)rowSpan)
+                        .Element(container => ApplyCellStyle(container, cell.Style))
                         .Element(container => ApplyAlignment(container, cell.Style.Alignment))
                         .Text(text =>
                         {

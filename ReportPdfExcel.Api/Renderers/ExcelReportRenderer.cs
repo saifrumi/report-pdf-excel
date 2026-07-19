@@ -82,21 +82,77 @@ public sealed class ExcelReportRenderer : IReportRenderer
         }
 
         currentRow++;
+        var dataStartRow = currentRow;
 
-        foreach (var row in table.Rows)
+        // occupiedCells tracks (rowIndex, physicalColIndex) positions already covered by a span from an earlier cell.
+        // Both indices are 0-based relative to the data area.
+        var occupiedCells = new HashSet<(int Row, int Col)>();
+
+        for (var rowIndex = 0; rowIndex < table.Rows.Count; rowIndex++)
         {
-            for (var columnIndex = 0; columnIndex < row.Cells.Count; columnIndex++)
-            {
-                var reportCell = row.Cells[columnIndex];
-                var cell = worksheet.Cell(currentRow, columnIndex + 1);
-                SetCellValue(cell, reportCell.Value);
-                ApplyStyle(cell, reportCell.Style, reportCell.Format);
-            }
+            var row = table.Rows[rowIndex];
+            var physCol = 0;
 
-            currentRow++;
+            foreach (var reportCell in row.Cells)
+            {
+                // Advance past cells already occupied by a row/col span from a previous cell.
+                while (occupiedCells.Contains((rowIndex, physCol)))
+                {
+                    physCol++;
+                }
+
+                var colSpan = Math.Max(1, reportCell.ColSpan);
+                var rowSpan = Math.Max(1, reportCell.RowSpan);
+
+                var excelRow = dataStartRow + rowIndex;
+                var excelCol = physCol + 1; // Convert to 1-based
+
+                var xlCell = worksheet.Cell(excelRow, excelCol);
+                SetCellValue(xlCell, reportCell.Value);
+                ApplyStyle(xlCell, reportCell.Style, reportCell.Format);
+
+                if (colSpan > 1 || rowSpan > 1)
+                {
+                    var mergeRange = worksheet.Range(excelRow, excelCol, excelRow + rowSpan - 1, excelCol + colSpan - 1);
+                    mergeRange.Merge();
+
+                    // Propagate style to all cells in the merged range so background/borders are consistent.
+                    for (var r = 0; r < rowSpan; r++)
+                    {
+                        for (var c = 0; c < colSpan; c++)
+                        {
+                            if (r > 0 || c > 0)
+                            {
+                                ApplyStyle(worksheet.Cell(excelRow + r, excelCol + c), reportCell.Style, reportCell.Format);
+                            }
+                        }
+                    }
+                }
+
+                // Mark all positions covered by this cell's span (excluding the cell itself) as occupied.
+                for (var r = 0; r < rowSpan; r++)
+                {
+                    for (var c = 0; c < colSpan; c++)
+                    {
+                        if (r > 0 || c > 0)
+                        {
+                            occupiedCells.Add((rowIndex + r, physCol + c));
+                        }
+                    }
+                }
+
+                physCol += colSpan;
+            }
         }
 
-        return currentRow + 1;
+        currentRow = dataStartRow + table.Rows.Count;
+
+        if (table.PageBreakAfter)
+        {
+            worksheet.PageSetup.AddHorizontalPageBreak(currentRow);
+        }
+
+        return currentRow + 2; // leave one blank row between tables
     }
 
     private static void SetCellValue(IXLCell cell, object? value)

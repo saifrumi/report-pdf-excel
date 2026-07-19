@@ -6,6 +6,8 @@ public sealed class ReportTable
 
     public bool FreezeHeader { get; init; } = true;
 
+    public bool PageBreakAfter { get; init; }
+
     public List<ReportColumn> Columns { get; init; } = [];
 
     public List<ReportRow> Rows { get; init; } = [];
