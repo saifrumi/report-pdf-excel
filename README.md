@@ -54,7 +54,7 @@ curl -o sales-report.xlsx http://localhost:5092/reports/sales/excel
 
 ## Angular sample
 
-A minimal Angular download example is included under `/home/runner/work/report-pdf-excel/report-pdf-excel/samples/angular-report-client`.
+A minimal Angular download example is included under `samples/angular-report-client`.
 
 Files included:
 
