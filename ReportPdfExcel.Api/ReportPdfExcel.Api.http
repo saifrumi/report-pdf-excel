@@ -1,0 +1,7 @@
+@ReportPdfExcel.Api_HostAddress = http://localhost:5133
+
+GET {{ReportPdfExcel.Api_HostAddress}}/reports/sales/pdf
+
+###
+
+GET {{ReportPdfExcel.Api_HostAddress}}/reports/sales/excel
