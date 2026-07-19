@@ -36,11 +36,19 @@ public sealed class ReportsController : ControllerBase
         return BuildSalesReportResponse(ReportFormat.Excel);
     }
 
-    private FileContentResult BuildSalesReportResponse(ReportFormat format)
+    private IActionResult BuildSalesReportResponse(ReportFormat format)
     {
         var sales = _salesReportDataSource.GetSales();
         var report = _salesReportBuilder.Build(sales);
-        var renderer = _reportRenderers.First(reportRenderer => reportRenderer.Format == format);
+
+        var renderer = _reportRenderers.FirstOrDefault(reportRenderer => reportRenderer.Format == format);
+        if (renderer is null)
+        {
+            return Problem(
+                detail: $"No renderer is registered for the {format} format.",
+                statusCode: StatusCodes.Status500InternalServerError);
+        }
+
         var fileName = $"sales-report.{renderer.FileExtension}";
         var fileBytes = renderer.Render(report);
 

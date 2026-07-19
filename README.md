@@ -30,14 +30,14 @@ ReportPdfExcel.Api/
 ## Run locally
 
 ```bash
-cd /home/runner/work/report-pdf-excel/report-pdf-excel
+cd report-pdf-excel
 
 dotnet restore
 
-dotnet run --project /home/runner/work/report-pdf-excel/report-pdf-excel/ReportPdfExcel.Api/ReportPdfExcel.Api.csproj
+dotnet run --project ReportPdfExcel.Api/ReportPdfExcel.Api.csproj
 ```
 
-Swagger is available in development at `http://localhost:5133/swagger`.
+By default, the development profile listens on `http://localhost:5092` and Swagger is available at `http://localhost:5092/swagger`.
 
 ## API endpoints
 
@@ -47,8 +47,8 @@ Swagger is available in development at `http://localhost:5133/swagger`.
 Example downloads:
 
 ```bash
-curl -o sales-report.pdf http://localhost:5133/reports/sales/pdf
-curl -o sales-report.xlsx http://localhost:5133/reports/sales/excel
+curl -o sales-report.pdf http://localhost:5092/reports/sales/pdf
+curl -o sales-report.xlsx http://localhost:5092/reports/sales/excel
 ```
 
 ## Architecture
